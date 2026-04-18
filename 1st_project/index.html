@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Smart Irrigate — Intelligent Crop Water Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ===========================
+           ROOT VARIABLES & RESET
+        =========================== */
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --primary-dark: #1b5e20;
+            --accent: #ff8f00;
+            --accent-light: #ffb74d;
+            --secondary: #0288d1;
+            --danger: #d32f2f;
+            --success: #2e7d32;
+            --bg: #f1f8e9;
+            --bg-dark: #263238;
+            --card: #ffffff;
+            --text: #212121;
+            --text-light: #757575;
+            --text-white: #ffffff;
+            --glass: rgba(255,255,255,0.12);
+            --glass-border: rgba(255,255,255,0.2);
+            --shadow: 0 4px 24px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===========================
+           PAGE SYSTEM (SPA ROUTER)
+        =========================== */
+        .page { display: none; min-height: 100vh; }
+        .page.active { display: block; animation: pageIn 0.5s ease; }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===========================
+           LANDING PAGE - HERO
+        =========================== */
+        .landing-page {
+            min-height: 100vh;
+            background:
+                linear-gradient(180deg,
+                    rgba(0,0,0,0.15) 0%,
+                    rgba(0,0,0,0.05) 30%,
+                    rgba(0,0,0,0.1) 60%,
+                    rgba(0,0,0,0.55) 100%),
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1920&q=80') center/cover no-repeat fixed;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* TOP NAVBAR ON LANDING */
+        .landing-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            z-index: 10;
+        }
+
+        .landing-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .landing-logo svg {
+            width: 42px;
+            height: 42px;
+        }
+
+        .landing-logo-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .landing-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .landing-links button {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .landing-links button:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+
+        .landing-links button.btn-accent {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .landing-links button.btn-accent:hover {
+            background: #e65100;
+        }
+
+        /* LANDING CENTER CONTENT */
+        .landing-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 80px;
+            text-align: center;
+        }
+
+        .landing-plant-icon {
+            font-size: 5rem;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 4px 16px rgba(0,0,0,0.3));
+            animation: plantBounce 3s ease-in-out infinite;
+        }
+
+        @keyframes plantBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .landing-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .landing-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+            max-width: 600px;
+            line-height: 1.6;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            margin-bottom: 32px;
+        }
+
+        .landing-cta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .landing-cta button {
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+        }
+
+        .cta-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 20px rgba(46,125,50,0.4);
+        }
+
+        .cta-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(46,125,50,0.5);
+        }
+
+        .cta-secondary {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.4) !important;
+        }
+
+        .cta-secondary:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-3px);
+        }
+
+        /* SECTION NAV CARDS ON LANDING */
+        .landing-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            padding: 0 40px 60px;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: white;
+        }
+
+        .section-card:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .section-card .sc-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .section-card .sc-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .section-card .sc-desc {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        /* ===========================
+           MAIN APP SHELL
+        =========================== */
+        .app-page {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .app-page.active {
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, #0d3a10 100%);
+            color: white;
+            padding: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-header svg { width: 36px; height: 36px; }
+
+        .sidebar-brand {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .sidebar-user {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .user-info .user-name { font-weight: 600; font-size: 0.95rem; }
+        .user-info .user-role { font-size: 0.75rem; opacity: 0.7; }
+
+        .sidebar-nav {
+            padding: 16px 0;
+        }
+
+        .nav-section-label {
+            padding: 8px 20px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.5;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            font-size: 0.9rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            border-left-color: var(--accent);
+        }
+
+        .nav-item .nav-icon { font-size: 1.2rem; width: 24px; text-align: center; }
+
+        .nav-item .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: auto;
+        }
+
+        .sidebar-footer select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+
+        .sidebar-footer select option { color: #333; background: white; }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            min-height: 100vh;
+            background: var(--bg);
+        }
+
+        /* TOP BAR */
+        .topbar {
+            background: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-left h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .topbar-left p { font-size: 0.85rem; color: var(--text-light); }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-green { background: var(--primary); color: white; }
+        .btn-green:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-orange { background: var(--accent); color: white; }
+        .btn-orange:hover { background: #e65100; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-sm { padding: 8px 16px; font-size: 0.8rem; }
+
+        /* CONTENT AREA */
+        .content {
+            padding: 32px;
+        }
+
+        /* INNER PAGES */
+        .inner-page { display: none; }
+        .inner-page.active { display: block; animation: pageIn 0.4s ease; }
+
+        /* ===========================
+           CARDS
+        =========================== */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .card-body { padding: 24px; }
+
+        /* STAT CARDS */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.green { background: #E8F5E9; }
+        .stat-icon.blue { background: #E3F2FD; }
+        .stat-icon.orange { background: #FFF3E0; }
+        .stat-icon.red { background: #FFEBEE; }
+        .stat-icon.purple { background: #F3E5F5; }
+
+        .stat-info .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-info .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* GRID LAYOUTS */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+
+        /* FORM */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: 1 / -1; }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-family: inherit;
+            background: #fafafa;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(46,125,50,0.1);
+            background: white;
+        }
+
+        /* WEATHER BANNER */
+        .weather-banner {
+            background: linear-gradient(135deg, #0277bd, #00bcd4);
+            border-radius: var(--radius);
+            padding: 28px;
+            color: white;
+            margin-bottom: 24px;
+        }
+
+        .weather-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .weather-top h3 { font-size: 1.3rem; }
+        .weather-temp { font-size: 2.8rem; font-weight: 900; }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .wg-item {
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .wg-item .wgi-val { font-size: 1.2rem; font-weight: 700; }
+        .wg-item .wgi-label { font-size: 0.7rem; opacity: 0.8; text-transform: uppercase; }
+
+        /* DECISION BANNER */
+        .decision-banner {
+            border-radius: var(--radius);
+            padding: 32px;
+            color: white;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .decision-banner.yes { background: linear-gradient(135deg, #1b5e20, #43a047); }
+        .decision-banner.no { background: linear-gradient(135deg, #0277bd, #4fc3f7); }
+        .decision-banner.danger { background: linear-gradient(135deg, #b71c1c, #ef5350); }
+
+        .decision-banner .db-icon { font-size: 3rem; margin-bottom: 12px; }
+        .decision-banner h2 { font-size: 1.6rem; margin-bottom: 8px; }
+        .decision-banner p { opacity: 0.9; max-width: 600px; margin: 0 auto; }
+
+        /* DETAIL ROWS */
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: var(--text-light); font-size: 0.9rem; }
+        .detail-value { font-weight: 700; font-size: 1rem; }
+        .detail-value.highlight { color: var(--primary); font-size: 1.1rem; }
+
+        /* SUITABILITY METER */
+        .meter-bar {
+            width: 100%;
+            height: 14px;
+            background: #e0e0e0;
+            border-radius: 7px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .meter-fill {
+            height: 100%;
+            border-radius: 7px;
+            transition: width 1.5s ease;
+            background: linear-gradient(90deg, #f44336, #ff9800, #ffeb3b, #8bc34a, #4caf50);
+        }
+
+        /* RECOMMENDATION LIST */
+        .rec-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f5f5f5;
+            align-items: flex-start;
+        }
+
+        .rec-item:last-child { border-bottom: none; }
+        .rec-item .ri-icon { font-size: 1.2rem; flex-shrink: 0; }
+        .rec-item .ri-text { font-size: 0.9rem; line-height: 1.5; color: var(--text); }
+
+        /* HISTORY TABLE */
+        .table-container { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        table tr:hover { background: #f5f5f5; }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-green { background: #E8F5E9; color: var(--primary); }
+        .badge-red { background: #FFEBEE; color: var(--danger); }
+        .badge-blue { background: #E3F2FD; color: var(--secondary); }
+        .badge-orange { background: #FFF3E0; color: var(--accent); }
+
+        /* CHART CONTAINER */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            padding: 16px;
+        }
+
+        /* ===========================
+           LOGIN / SIGNUP MODAL
+        =========================== */
+        .auth-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-overlay.active { display: flex; }
+
+        .auth-box {
+            background: white;
+            border-radius: 20px;
+            width: 420px;
+            max-width: 90%;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .auth-header h2 { font-size: 1.5rem; margin-bottom: 4px; }
+        .auth-header p { opacity: 0.85; font-size: 0.9rem; }
+
+        .auth-body { padding: 32px; }
+
+        .auth-body .form-group { margin-bottom: 16px; }
+
+        .auth-body .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+        }
+
+        .auth-body .btn { width: 100%; justify-content: center; padding: 14px; margin-top: 8px; }
+
+        .auth-footer {
+            text-align: center;
+            padding: 16px 32px 24px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .auth-close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .auth-close:hover { background: rgba(255,255,255,0.3); }
+
+        /* ===========================
+           LOADER
+        =========================== */
+        .loader-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .loader-overlay.active { display: flex; }
+
+        .spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: var(--primary-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loader-text { color: white; font-weight: 600; font-size: 1rem; }
+
+        /* ===========================
+           RESPONSIVE
+        =========================== */
+        @media (max-width: 900px) {
+            .sidebar { width: 0; overflow: hidden; }
+            .main-content { margin-left: 0; }
+            .form-grid { grid-template-columns: 1fr; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .landing-title { font-size: 2.2rem; }
+            .landing-nav { padding: 16px 20px; }
+            .landing-sections { grid-template-columns: repeat(2, 1fr); padding: 0 20px 40px; }
+            .content { padding: 20px; }
+            .stat-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .landing-sections { grid-template-columns: 1fr; }
+            .stat-grid { grid-template-columns: 1fr; }
+            .landing-links button span.hide-mobile { display: none; }
+        }
+
+        /* Error / Info */
+        .alert {
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .alert.show { display: block; }
+        .alert-error { background: #FFEBEE; color: var(--danger); border: 1px solid #EF9A9A; }
+        .alert-success { background: #E8F5E9; color: var(--success); border: 1px solid #A5D6A7; }
+
+        /* Tab System */
+        .tabs { display: flex; gap: 4px; margin-bottom: 24px; }
+
+        .tab-btn {
+            padding: 10px 24px;
+            border: none;
+            background: #e8e8e8;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .tab-btn.active { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         PAGE 1: LANDING PAGE
+    ============================================================ -->
+    <div class="page active" id="landingPage">
+        <div class="landing-page">
+            <!-- Top Navigation -->
+            <nav class="landing-nav">
+                <div class="landing-logo">
+                    <svg viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="48" fill="#2E7D32" opacity="0.9"/>
+                        <path d="M50 20 C50 20, 30 40, 30 55 C30 68, 38 78, 50 78 C62 78, 70 68, 70 55 C70 40, 50 20, 50 20Z" fill="#A5D6A7"/>
+                        <path d="M50 35 C50 35, 55 50, 50 65" stroke="#1B5E20" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <path d="M50 45 C50 45, 60 40, 62 48" stroke="#1B5E20" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <path d="M50 55 C50 55, 40 50, 38 58" stroke="#1B5E20" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <span class="landing-logo-text" data-i18n="brandName">Smart Irrigate</span>
+                </div>
+                <div class="landing-links">
+                    <button onclick="showAuth('login')" data-i18n="login">🔑 Login</button>
+                    <button class="btn-accent" onclick="showAuth('signup')" data-i18n="signup">📝 Sign Up</button>
+                </div>
+            </nav>
+
+            <!-- Center Content -->
+            <div class="landing-center">
+                <div class="landing-plant-icon">🌱</div>
+                <h1 class="landing-title" data-i18n="heroTitle">Smart Irrigate</h1>
+                <p class="landing-subtitle" data-i18n="heroSubtitle">Intelligent crop water management powered by real-time weather data, soil science, and the FAO Penman-Monteith standard.</p>
+                <div class="landing-cta">
+                    <button class="cta-primary" onclick="showAuth('signup')" data-i18n="getStarted">🚀 Get Started Free</button>
+                    <button class="cta-secondary" onclick="enterApp()" data-i18n="tryDemo">💡 Try Demo</button>
+                </div>
+            </div>
+
+            <!-- Section Navigation Cards -->
+            <div class="landing-sections">
+                <div class="section-card" onclick="enterAppTo('dashboard')">
+                    <div class="sc-icon">📊</div>
+                    <div class="sc-title" data-i18n="secDashboard">Dashboard</div>
+                    <div class="sc-desc" data-i18n="secDashboardDesc">Overview & Charts</div>
+                </div>
+                <div class="section-card" onclick="enterAppTo('calculator')">
+                    <div class="sc-icon">💧</div>
+                    <div class="sc-title" data-i18n="secCalculator">Calculator</div>
+                    <div class="sc-desc" data-i18n="secCalculatorDesc">Water Requirement</div>
+                </div>
+                <div class="section-card" onclick="enterAppTo('history')">
+                    <div class="sc-icon">📋</div>
+                    <div class="sc-title" data-i18n="secHistory">History</div>
+                    <div class="sc-desc" data-i18n="secHistoryDesc">Past Records</div>
+                </div>
+                <div class="section-card" onclick="enterAppTo('charts')">
+                    <div class="sc-icon">📈</div>
+                    <div class="sc-title" data-i18n="secCharts">Analytics</div>
+                    <div class="sc-desc" data-i18n="secChartsDesc">Visual Reports</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         AUTH MODAL (LOGIN / SIGNUP)
+    ============================================================ -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-box" style="position:relative;">
+            <button class="auth-close" onclick="closeAuth()">✕</button>
+            <!-- LOGIN -->
+            <div id="loginForm">
+                <div class="auth-header">
+                    <h2>🔑 <span data-i18n="welcomeBack">Welcome Back</span></h2>
+                    <p data-i18n="loginSubtitle">Login to your Smart Irrigate account</p>
+                </div>
+                <div class="auth-body">
+                    <div class="alert alert-error" id="loginError"></div>
+                    <div class="form-group">
+                        <label>📧 <span data-i18n="email">Email</span></label>
+                        <input type="email" id="loginEmail" placeholder="farmer@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>🔒 <span data-i18n="password">Password</span></label>
+                        <input type="password" id="loginPassword" placeholder="Enter password">
+                    </div>
+                    <button class="btn btn-green" onclick="handleLogin()" data-i18n="loginBtn">🔑 Login</button>
+                </div>
+                <div class="auth-footer">
+                    <span data-i18n="noAccount">Don't have an account?</span> <a onclick="toggleAuth('signup')" data-i18n="signupLink">Sign Up</a>
+                </div>
+            </div>
+            <!-- SIGNUP -->
+            <div id="signupForm" style="display:none;">
+                <div class="auth-header" style="background:linear-gradient(135deg,#e65100,#ff8f00);">
+                    <h2>📝 <span data-i18n="createAccount">Create Account</span></h2>
+                    <p data-i18n="signupSubtitle">Start your smart irrigation journey</p>
+                </div>
+                <div class="auth-body">
+                    <div class="alert alert-error" id="signupError"></div>
+                    <div class="alert alert-success" id="signupSuccess"></div>
+                    <div class="form-group">
+                        <label>👤 <span data-i18n="fullName">Full Name</span></label>
+                        <input type="text" id="signupName" placeholder="Your full name">
+                    </div>
+                    <div class="form-group">
+                        <label>📧 <span data-i18n="email">Email</span></label>
+                        <input type="email" id="signupEmail" placeholder="farmer@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>🔒 <span data-i18n="password">Password</span></label>
+                        <input type="password" id="signupPassword" placeholder="Min 6 characters">
+                    </div>
+                    <button class="btn btn-orange" onclick="handleSignup()" data-i18n="signupBtn">📝 Create Account</button>
+                </div>
+                <div class="auth-footer">
+                    <span data-i18n="hasAccount">Already have an account?</span> <a onclick="toggleAuth('login')" data-i18n="loginLink">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         PAGE 2: MAIN APP (SIDEBAR + CONTENT)
+    ============================================================ -->
+    <div class="page" id="appPage">
+        <div class="app-page active">
+            <!-- SIDEBAR -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <svg viewBox="0 0 100 100" fill="none" style="width:36px;height:36px;">
+                        <circle cx="50" cy="50" r="48" fill="#4CAF50"/>
+                        <path d="M50 20 C50 20, 30 40, 30 55 C30 68, 38 78, 50 78 C62 78, 70 68, 70 55 C70 40, 50 20, 50 20Z" fill="#C8E6C9"/>
+                        <path d="M50 35 C50 35, 55 50, 50 65" stroke="#1B5E20" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <span class="sidebar-brand" data-i18n="brandName">Smart Irrigate</span>
+                </div>
+
+                <div class="sidebar-user" id="sidebarUser">
+                    <div class="user-avatar" id="userAvatar">G</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userName">Guest User</div>
+                        <div class="user-role" data-i18n="farmer">Farmer</div>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <div class="nav-section-label" data-i18n="mainMenu">Main Menu</div>
+                    <div class="nav-item active" onclick="navigateTo('dashboard')">
+                        <span class="nav-icon">📊</span> <span data-i18n="secDashboard">Dashboard</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('calculator')">
+                        <span class="nav-icon">💧</span> <span data-i18n="secCalculator">Calculator</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('results')">
+                        <span class="nav-icon">📋</span> <span data-i18n="results">Results</span>
+                    </div>
+
+                    <div class="nav-section-label" data-i18n="analytics">Analytics</div>
+                    <div class="nav-item" onclick="navigateTo('charts')">
+                        <span class="nav-icon">📈</span> <span data-i18n="secCharts">Charts</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('history')">
+                        <span class="nav-icon">🕐</span> <span data-i18n="secHistory">History</span>
+                        <span class="nav-badge" id="historyBadge">0</span>
+                    </div>
+
+                    <div class="nav-section-label" data-i18n="settings">Settings</div>
+                    <div class="nav-item" onclick="navigateTo('profile')">
+                        <span class="nav-icon">👤</span> <span data-i18n="profile">Profile</span>
+                    </div>
+                    <div class="nav-item" onclick="handleLogout()">
+                        <span class="nav-icon">🚪</span> <span data-i18n="logout">Logout</span>
+                    </div>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <label style="font-size:0.75rem;opacity:0.6;margin-bottom:6px;display:block;" data-i18n="language">Language</label>
+                    <select id="langSelect" onchange="changeLanguage(this.value)">
+                        <option value="en">🇬🇧 English</option>
+                        <option value="hi">🇮🇳 हिंदी</option>
+                        <option value="te">🇮🇳 తెలుగు</option>
+                        <option value="ta">🇮🇳 தமிழ்</option>
+                        <option value="mr">🇮🇳 मराठी</option>
+                        <option value="bn">🇮🇳 বাংলা</option>
+                    </select>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT -->
+            <div class="main-content">
+                <div class="topbar">
+                    <div class="topbar-left">
+                        <h1 id="pageTitle" data-i18n="secDashboard">📊 Dashboard</h1>
+                        <p id="pageSubtitle" data-i18n="dashboardSub">Your irrigation overview at a glance</p>
+                    </div>
+                    <div class="topbar-right">
+                        <button class="btn btn-outline btn-sm" onclick="goHome()">🏠 <span data-i18n="home">Home</span></button>
+                    </div>
+                </div>
+
+                <div class="content">
+                    <!-- ==================== DASHBOARD ==================== -->
+                    <div class="inner-page active" id="page-dashboard">
+                        <div class="stat-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon green">🌾</div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalCalcs">0</div>
+                                    <div class="stat-label" data-i18n="totalCalcs">Total Calculations</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon blue">💧</div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalWater">0 KL</div>
+                                    <div class="stat-label" data-i18n="totalWater">Total Water Recommended</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon orange">📐</div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="totalArea">0 acres</div>
+                                    <div class="stat-label" data-i18n="totalArea">Total Area Analyzed</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon purple">✅</div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="avgSuit">0%</div>
+                                    <div class="stat-label" data-i18n="avgSuitability">Avg Crop Suitability</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="card-header">📈 <span data-i18n="waterTrend">Water Usage Trend</span></div>
+                                <div class="card-body">
+                                    <div class="chart-container"><canvas id="dashWaterChart"></canvas></div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">🌾 <span data-i18n="cropDist">Crop Distribution</span></div>
+                                <div class="card-body">
+                                    <div class="chart-container"><canvas id="dashCropChart"></canvas></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">🕐 <span data-i18n="recentCalcs">Recent Calculations</span></div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table>
+                                        <thead><tr><th>Date</th><th>Location</th><th>Crop</th><th>Water (KL)</th><th>Decision</th></tr></thead>
+                                        <tbody id="recentTableBody">
+                                            <tr><td colspan="5" style="text-align:center;color:var(--text-light);padding:32px;" data-i18n="noData">No calculations yet. Go to Calculator to start!</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== CALCULATOR ==================== -->
+                    <div class="inner-page" id="page-calculator">
+                        <div class="card">
+                            <div class="card-header" style="background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;font-size:1.2rem;">
+                                💧 <span data-i18n="irrigCalc">Irrigation Calculator</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-error" id="calcError"></div>
+                                <form onsubmit="return runCalculation(event)">
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label>📍 <span data-i18n="location">Location / City</span></label>
+                                            <input type="text" id="calcLocation" placeholder="e.g., Pune" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>📮 <span data-i18n="pincode">Pincode</span></label>
+                                            <input type="text" id="calcPincode" placeholder="e.g., 411001" maxlength="6" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>📐 <span data-i18n="fieldArea">Field Area (acres)</span></label>
+                                            <input type="number" id="calcArea" placeholder="e.g., 5" min="0.1" step="0.1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>🌾 <span data-i18n="cropType">Crop Type</span></label>
+                                            <select id="calcCrop" required>
+                                                <option value="">-- Select --</option>
+                                                <option value="rice">🌾 Rice</option>
+                                                <option value="wheat">🌿 Wheat</option>
+                                                <option value="maize">🌽 Maize</option>
+                                                <option value="cotton">🏵️ Cotton</option>
+                                                <option value="sugarcane">🎋 Sugarcane</option>
+                                                <option value="soybean">🫘 Soybean</option>
+                                                <option value="groundnut">🥜 Groundnut</option>
+                                                <option value="tomato">🍅 Tomato</option>
+                                                <option value="potato">🥔 Potato</option>
+                                                <option value="onion">🧅 Onion</option>
+                                                <option value="chilli">🌶️ Chilli</option>
+                                                <option value="banana">🍌 Banana</option>
+                                                <option value="tea">🍵 Tea</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group full">
+                                            <label>🧱 <span data-i18n="soilType">Soil Type</span></label>
+                                            <select id="calcSoil" required>
+                                                <option value="">-- Select --</option>
+                                                <option value="clay">Clay (High Retention)</option>
+                                                <option value="loam">Loam (Balanced)</option>
+                                                <option value="sandy">Sandy (Fast Draining)</option>
+                                                <option value="silt">Silt (Moderate)</option>
+                                                <option value="black">Black Soil (Cotton Soil)</option>
+                                                <option value="red">Red Soil (Well-drained)</option>
+                                                <option value="alluvial">Alluvial (Fertile)</option>
+                                                <option value="laterite">Laterite (Leached)</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group full" style="text-align:center;">
+                                            <button type="submit" class="btn btn-green" style="padding:16px 60px;font-size:1.05rem;">🔍 <span data-i18n="analyze">Analyze & Get Recommendation</span></button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== RESULTS ==================== -->
+                    <div class="inner-page" id="page-results">
+                        <div id="resultsContent">
+                            <div style="text-align:center;padding:80px 20px;color:var(--text-light);">
+                                <div style="font-size:4rem;margin-bottom:16px;">💧</div>
+                                <h3 data-i18n="noResults">No Results Yet</h3>
+                                <p data-i18n="goCalc">Use the Calculator to generate irrigation recommendations.</p>
+                                <button class="btn btn-green" style="margin-top:20px;" onclick="navigateTo('calculator')" data-i18n="goToCalc">Go to Calculator</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== CHARTS ==================== -->
+                    <div class="inner-page" id="page-charts">
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="card-header">💧 <span data-i18n="waterByLoc">Water Usage by Location</span></div>
+                                <div class="card-body"><div class="chart-container"><canvas id="chartWaterLoc"></canvas></div></div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">🌡️ <span data-i18n="tempHumid">Temperature vs Humidity</span></div>
+                                <div class="card-body"><div class="chart-container"><canvas id="chartTempHumid"></canvas></div></div>
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="card-header">🧱 <span data-i18n="soilDist">Soil Type Distribution</span></div>
+                                <div class="card-body"><div class="chart-container"><canvas id="chartSoilDist"></canvas></div></div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">📊 <span data-i18n="suitTrend">Suitability Scores Trend</span></div>
+                                <div class="card-body"><div class="chart-container"><canvas id="chartSuitTrend"></canvas></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== HISTORY ==================== -->
+                    <div class="inner-page" id="page-history">
+                        <div class="card">
+                            <div class="card-header" style="justify-content:space-between;">
+                                <span>🕐 <span data-i18n="irrigHistory">Irrigation History</span></span>
+                                <button class="btn btn-danger btn-sm" onclick="clearHistory()">🗑️ <span data-i18n="clearAll">Clear All</span></button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th data-i18n="date">Date</th>
+                                                <th data-i18n="location">Location</th>
+                                                <th data-i18n="cropType">Crop</th>
+                                                <th data-i18n="soilType">Soil</th>
+                                                <th data-i18n="fieldArea">Area</th>
+                                                <th>Temp</th>
+                                                <th>Humidity</th>
+                                                <th>Water (KL)</th>
+                                                <th data-i18n="decision">Decision</th>
+                                                <th data-i18n="suitability">Suitability</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="historyTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== PROFILE ==================== -->
+                    <div class="inner-page" id="page-profile">
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="card-header">👤 <span data-i18n="profileInfo">Profile Information</span></div>
+                                <div class="card-body">
+                                    <div class="detail-row"><span class="detail-label" data-i18n="fullName">Name</span><span class="detail-value" id="profName">Guest</span></div>
+                                    <div class="detail-row"><span class="detail-label" data-i18n="email">Email</span><span class="detail-value" id="profEmail">—</span></div>
+                                    <div class="detail-row"><span class="detail-label" data-i18n="memberSince">Member Since</span><span class="detail-value" id="profSince">—</span></div>
+                                    <div class="detail-row"><span class="detail-label" data-i18n="totalCalcs">Total Calculations</span><span class="detail-value" id="profCalcs">0</span></div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">🌍 <span data-i18n="preferences">Preferences</span></div>
+                                <div class="card-body">
+                                    <div class="form-group" style="margin-bottom:16px;">
+                                        <label>🌐 <span data-i18n="language">Language</span></label>
+                                        <select onchange="changeLanguage(this.value)" style="padding:12px;border:2px solid #e0e0e0;border-radius:10px;font-size:0.95rem;width:100%;">
+                                            <option value="en">🇬🇧 English</option>
+                                            <option value="hi">🇮🇳 हिंदी (Hindi)</option>
+                                            <option value="te">🇮🇳 తెలుగు (Telugu)</option>
+                                            <option value="ta">🇮🇳 தமிழ் (Tamil)</option>
+                                            <option value="mr">🇮🇳 मराठी (Marathi)</option>
+                                            <option value="bn">🇮🇳 বাংলা (Bengali)</option>
+                                        </select>
+                                    </div>
+                                    <button class="btn btn-danger" onclick="handleLogout()" style="width:100%;justify-content:center;margin-top:12px;">🚪 <span data-i18n="logout">Logout</span></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOADER -->
+    <div class="loader-overlay" id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text" id="loaderText">Loading...</div>
+    </div>
+
+    <!-- ============================================================
+         JAVASCRIPT ENGINE
+    ============================================================ -->
+    <script>
+        // ===================================
+        // CROP & SOIL DATABASES
+        // ===================================
+        const CROPS = {
+            rice:      {name:'Rice',      kc:1.20, tMin:20, tMax:37, hMin:60, hMax:80, water:1200, season:'Kharif'},
+            wheat:     {name:'Wheat',     kc:0.85, tMin:10, tMax:25, hMin:50, hMax:70, water:450,  season:'Rabi'},
+            maize:     {name:'Maize',     kc:1.05, tMin:18, tMax:35, hMin:50, hMax:80, water:600,  season:'Kharif'},
+            cotton:    {name:'Cotton',    kc:1.15, tMin:21, tMax:37, hMin:40, hMax:60, water:700,  season:'Kharif'},
+            sugarcane: {name:'Sugarcane', kc:1.25, tMin:20, tMax:38, hMin:55, hMax:75, water:2000, season:'Annual'},
+            soybean:   {name:'Soybean',   kc:1.00, tMin:20, tMax:30, hMin:60, hMax:70, water:500,  season:'Kharif'},
+            groundnut: {name:'Groundnut', kc:0.95, tMin:20, tMax:35, hMin:50, hMax:65, water:500,  season:'Kharif'},
+            tomato:    {name:'Tomato',    kc:1.05, tMin:18, tMax:30, hMin:50, hMax:70, water:600,  season:'Rabi'},
+            potato:    {name:'Potato',    kc:1.00, tMin:15, tMax:25, hMin:60, hMax:80, water:500,  season:'Rabi'},
+            onion:     {name:'Onion',     kc:0.90, tMin:13, tMax:28, hMin:50, hMax:70, water:400,  season:'Rabi'},
+            chilli:    {name:'Chilli',    kc:0.95, tMin:20, tMax:35, hMin:50, hMax:70, water:500,  season:'Kharif'},
+            banana:    {name:'Banana',    kc:1.10, tMin:20, tMax:35, hMin:60, hMax:80, water:1800, season:'Annual'},
+            tea:       {name:'Tea',       kc:0.95, tMin:13, tMax:30, hMin:70, hMax:90, water:1400, season:'Annual'}
+        };
+
+        const SOILS = {
+            clay:     {name:'Clay',     ret:0.85, drain:'Slow',    factor:0.75},
+            loam:     {name:'Loam',     ret:0.70, drain:'Moderate',factor:1.00},
+            sandy:    {name:'Sandy',    ret:0.35, drain:'Fast',    factor:1.35},
+            silt:     {name:'Silt',     ret:0.65, drain:'Moderate',factor:1.05},
+            black:    {name:'Black',    ret:0.80, drain:'Slow',    factor:0.80},
+            red:      {name:'Red',      ret:0.50, drain:'Moderate',factor:1.10},
+            alluvial: {name:'Alluvial', ret:0.65, drain:'Moderate',factor:0.95},
+            laterite: {name:'Laterite', ret:0.40, drain:'Fast',    factor:1.30}
+        };
+
+        const API_KEY = 'YOUR_API_KEY_HERE';
+
+        // ===================================
+        // MULTI-LANGUAGE SYSTEM
+        // ===================================
+        const LANG = {
+            en: {
+                brandName:'Smart Irrigate', heroTitle:'Smart Irrigate',
+                heroSubtitle:'Intelligent crop water management powered by real-time weather data, soil science, and the FAO Penman-Monteith standard.',
+                getStarted:'🚀 Get Started Free', tryDemo:'💡 Try Demo', login:'🔑 Login', signup:'📝 Sign Up',
+                secDashboard:'Dashboard', secCalculator:'Calculator', secHistory:'History', secCharts:'Analytics',
+                secDashboardDesc:'Overview & Charts', secCalculatorDesc:'Water Requirement', secHistoryDesc:'Past Records', secChartsDesc:'Visual Reports',
+                welcomeBack:'Welcome Back', loginSubtitle:'Login to your Smart Irrigate account',
+                createAccount:'Create Account', signupSubtitle:'Start your smart irrigation journey',
+                email:'Email', password:'Password', fullName:'Full Name', loginBtn:'🔑 Login', signupBtn:'📝 Create Account',
+                noAccount:"Don't have an account?", hasAccount:'Already have an account?', signupLink:'Sign Up', loginLink:'Login',
+                dashboardSub:'Your irrigation overview at a glance', totalCalcs:'Total Calculations',
+                totalWater:'Total Water Recommended', totalArea:'Total Area Analyzed', avgSuitability:'Avg Crop Suitability',
+                waterTrend:'Water Usage Trend', cropDist:'Crop Distribution', recentCalcs:'Recent Calculations',
+                noData:'No calculations yet. Go to Calculator to start!',
+                irrigCalc:'Irrigation Calculator', location:'Location / City', pincode:'Pincode',
+                fieldArea:'Field Area (acres)', cropType:'Crop Type', soilType:'Soil Type',
+                analyze:'Analyze & Get Recommendation', results:'Results', noResults:'No Results Yet',
+                goCalc:'Use the Calculator to generate irrigation recommendations.', goToCalc:'Go to Calculator',
+                waterByLoc:'Water Usage by Location', tempHumid:'Temperature vs Humidity',
+                soilDist:'Soil Type Distribution', suitTrend:'Suitability Scores Trend',
+                irrigHistory:'Irrigation History', clearAll:'Clear All', date:'Date', decision:'Decision', suitability:'Suitability',
+                profileInfo:'Profile Information', memberSince:'Member Since', preferences:'Preferences',
+                language:'Language', logout:'Logout', home:'Home', farmer:'Farmer', profile:'Profile',
+                mainMenu:'Main Menu', analytics:'Analytics', settings:'Settings'
+            },
+            hi: {
+                brandName:'स्मार्ट सिंचाई', heroTitle:'स्मार्ट सिंचाई',
+                heroSubtitle:'वास्तविक समय मौसम डेटा, मिट्टी विज्ञान और FAO पेनमैन-मॉन्टेथ मानक द्वारा संचालित बुद्धिमान फसल जल प्रबंधन।',
+                getStarted:'🚀 मुफ्त शुरू करें', tryDemo:'💡 डेमो देखें', login:'🔑 लॉगिन', signup:'📝 साइन अप',
+                secDashboard:'डैशबोर्ड', secCalculator:'कैलकुलेटर', secHistory:'इतिहास', secCharts:'विश्लेषण',
+                secDashboardDesc:'अवलोकन और चार्ट', secCalculatorDesc:'पानी की आवश्यकता', secHistoryDesc:'पिछले रिकॉर्ड', secChartsDesc:'दृश्य रिपोर्ट',
+                welcomeBack:'वापस स्वागत है', loginSubtitle:'अपने खाते में लॉगिन करें',
+                createAccount:'खाता बनाएं', signupSubtitle:'अपनी सिंचाई यात्रा शुरू करें',
+                email:'ईमेल', password:'पासवर्ड', fullName:'पूरा नाम', loginBtn:'🔑 लॉगिन', signupBtn:'📝 खाता बनाएं',
+                noAccount:'खाता नहीं है?', hasAccount:'पहले से खाता है?', signupLink:'साइन अप', loginLink:'लॉगिन',
+                dashboardSub:'आपका सिंचाई अवलोकन', totalCalcs:'कुल गणनाएं',
+                totalWater:'कुल पानी अनुशंसित', totalArea:'कुल क्षेत्र विश्लेषित', avgSuitability:'औसत फसल उपयुक्तता',
+                waterTrend:'पानी उपयोग रुझान', cropDist:'फसल वितरण', recentCalcs:'हालिया गणनाएं',
+                noData:'अभी तक कोई गणना नहीं। कैलकुलेटर पर जाएं!',
+                irrigCalc:'सिंचाई कैलकुलेटर', location:'स्थान / शहर', pincode:'पिनकोड',
+                fieldArea:'खेत का क्षेत्र (एकड़)', cropType:'फसल का प्रकार', soilType:'मिट्टी का प्रकार',
+                analyze:'विश्लेषण करें', results:'परिणाम', noResults:'अभी कोई परिणाम नहीं',
+                goCalc:'सिंचाई सिफारिशें प्राप्त करने के लिए कैलकुलेटर का उपयोग करें।', goToCalc:'कैलकुलेटर पर जाएं',
+                waterByLoc:'स्थान के अनुसार पानी', tempHumid:'तापमान बनाम आर्द्रता',
+                soilDist:'मिट्टी प्रकार वितरण', suitTrend:'उपयुक्तता स्कोर',
+                irrigHistory:'सिंचाई इतिहास', clearAll:'सब मिटाएं', date:'तारीख', decision:'निर्णय', suitability:'उपयुक्तता',
+                profileInfo:'प्रोफ़ाइल जानकारी', memberSince:'सदस्य बने', preferences:'प्राथमिकताएं',
+                language:'भाषा', logout:'लॉगआउट', home:'होम', farmer:'किसान', profile:'प्रोफ़ाइल',
+                mainMenu:'मुख्य मेनू', analytics:'विश्लेषण', settings:'सेटिंग्स'
+            },
+            te: {brandName:'స్మార్ట్ ఇరిగేట్', heroTitle:'స్మార్ట్ ఇరిగేట్', heroSubtitle:'నిజ-సమయ వాతావరణ డేటా ద్వారా తెలివైన పంట నీటి నిర్వహణ.', getStarted:'🚀 ప్రారంభించండి', tryDemo:'💡 డెమో', login:'🔑 లాగిన్', signup:'📝 సైన్ అప్', secDashboard:'డాష్‌బోర్డ్', secCalculator:'కాలిక్యులేటర్', secHistory:'చరిత్ర', secCharts:'విశ్లేషణ', analyze:'విశ్లేషించండి', results:'ఫలితాలు', logout:'లాగౌట్', home:'హోమ్', farmer:'రైతు', language:'భాష', irrigCalc:'నీటిపారుదల కాలిక్యులేటర్', location:'ప్రదేశం', pincode:'పిన్‌కోడ్', fieldArea:'పొలం విస్తీర్ణం', cropType:'పంట రకం', soilType:'నేల రకం'},
+            ta: {brandName:'ஸ்மார்ட் இரிகேட்', heroTitle:'ஸ்மார்ட் இரிகேட்', heroSubtitle:'நிகழ்நேர வானிலை தரவு மூலம் புத்திசாலி பயிர் நீர் மேலாண்மை.', getStarted:'🚀 தொடங்குங்கள்', tryDemo:'💡 டெமோ', login:'🔑 உள்நுழை', signup:'📝 பதிவு', secDashboard:'கட்டுப்பாட்டு', secCalculator:'கணிப்பான்', secHistory:'வரலாறு', secCharts:'பகுப்பாய்வு', analyze:'பகுப்பாய்வு', results:'முடிவுகள்', logout:'வெளியேறு', home:'முகப்பு', farmer:'விவசாயி', language:'மொழி'},
+            mr: {brandName:'स्मार्ट सिंचन', heroTitle:'स्मार्ट सिंचन', heroSubtitle:'रिअल-टाइम हवामान डेटावर आधारित बुद्धिमान पीक पाणी व्यवस्थापन.', getStarted:'🚀 सुरू करा', tryDemo:'💡 डेमो', login:'🔑 लॉगिन', signup:'📝 साइन अप', secDashboard:'डॅशबोर्ड', secCalculator:'कॅल्क्युलेटर', secHistory:'इतिहास', secCharts:'विश्लेषण', analyze:'विश्लेषण करा', results:'निकाल', logout:'बाहेर पडा', home:'मुख्यपृष्ठ', farmer:'शेतकरी', language:'भाषा'},
+            bn: {brandName:'স্মার্ট ইরিগেট', heroTitle:'স্মার্ট ইরিগেট', heroSubtitle:'রিয়েল-টাইম আবহাওয়া ডেটা দ্বারা চালিত বুদ্ধিমান ফসল জল ব্যবস্থাপনা।', getStarted:'🚀 শুরু করুন', tryDemo:'💡 ডেমো', login:'🔑 লগইন', signup:'📝 সাইন আপ', secDashboard:'ড্যাশবোর্ড', secCalculator:'ক্যালকুলেটর', secHistory:'ইতিহাস', secCharts:'বিশ্লেষণ', analyze:'বিশ্লেষণ', results:'ফলাফল', logout:'লগআউট', home:'হোম', farmer:'কৃষক', language:'ভাষা'}
+        };
+
+        let currentLang = 'en';
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('langSelect').value = lang;
+            const strings = LANG[lang] || LANG.en;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (strings[key]) el.textContent = strings[key];
+            });
+        }
+
+        // ===================================
+        // STATE MANAGEMENT
+        // ===================================
+        let currentUser = JSON.parse(localStorage.getItem('si_user')) || null;
+        let history = JSON.parse(localStorage.getItem('si_history')) || [];
+        let chartInstances = {};
+
+        // ===================================
+        // PAGE NAVIGATION
+        // ===================================
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function navigateTo(section) {
+            document.querySelectorAll('.inner-page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + section).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            event && event.target && event.target.closest('.nav-item')?.classList.add('active');
+
+            const titles = {dashboard:'📊 Dashboard',calculator:'💧 Calculator',results:'📋 Results',charts:'📈 Analytics',history:'🕐 History',profile:'👤 Profile'};
+            document.getElementById('pageTitle').textContent = titles[section] || section;
+
+            if (section === 'dashboard') refreshDashboard();
+            if (section === 'charts') refreshCharts();
+            if (section === 'history') refreshHistory();
+            if (section === 'profile') refreshProfile();
+        }
+
+        function enterApp() { showPage('appPage'); refreshDashboard(); }
+        function enterAppTo(section) { showPage('appPage'); navigateTo(section); }
+        function goHome() { showPage('landingPage'); }
+
+        // ===================================
+        // AUTH SYSTEM
+        // ===================================
+        function showAuth(type) {
+            document.getElementById('authOverlay').classList.add('active');
+            toggleAuth(type);
+        }
+
+        function closeAuth() { document.getElementById('authOverlay').classList.remove('active'); }
+
+        function toggleAuth(type) {
+            document.getElementById('loginForm').style.display = type === 'login' ? 'block' : 'none';
+            document.getElementById('signupForm').style.display = type === 'signup' ? 'block' : 'none';
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const pass = document.getElementById('signupPassword').value;
+            const errEl = document.getElementById('signupError');
+            const sucEl = document.getElementById('signupSuccess');
+            errEl.classList.remove('show'); sucEl.classList.remove('show');
+
+            if (!name || !email || !pass) { errEl.textContent = 'All fields are required.'; errEl.classList.add('show'); return; }
+            if (pass.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; errEl.classList.add('show'); return; }
+
+            let users = JSON.parse(localStorage.getItem('si_users')) || [];
+            if (users.find(u => u.email === email)) { errEl.textContent = 'Email already registered.'; errEl.classList.add('show'); return; }
+
+            const user = { name, email, pass, joined: new Date().toLocaleDateString() };
+            users.push(user);
+            localStorage.setItem('si_users', JSON.stringify(users));
+
+            currentUser = user;
+            localStorage.setItem('si_user', JSON.stringify(user));
+
+            sucEl.textContent = 'Account created! Redirecting...';
+            sucEl.classList.add('show');
+            setTimeout(() => { closeAuth(); updateUserUI(); enterApp(); }, 1000);
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            const errEl = document.getElementById('loginError');
+            errEl.classList.remove('show');
+
+            if (!email || !pass) { errEl.textContent = 'All fields are required.'; errEl.classList.add('show'); return; }
+
+            let users = JSON.parse(localStorage.getItem('si_users')) || [];
+            const user = users.find(u => u.email === email && u.pass === pass);
+
+            if (!user) { errEl.textContent = 'Invalid email or password.'; errEl.classList.add('show'); return; }
+
+            currentUser = user;
+            localStorage.setItem('si_user', JSON.stringify(user));
+            closeAuth(); updateUserUI(); enterApp();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('si_user');
+            updateUserUI();
+            showPage('landingPage');
+        }
+
+        function updateUserUI() {
+            const name = currentUser ? currentUser.name : 'Guest User';
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+        }
+
+        // ===================================
+        // WEATHER FETCH
+        // ===================================
+        async function fetchWeather(city, pin) {
+            try {
+                const r = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)},IN&appid=${API_KEY}&units=metric`);
+                if (r.ok) { const d = await r.json(); return parseW(d); }
+            } catch(e) {}
+            try {
+                const r = await fetch(`https://api.openweathermap.org/data/2.5/weather?zip=${pin},IN&appid=${API_KEY}&units=metric`);
+                if (r.ok) { const d = await r.json(); return parseW(d); }
+            } catch(e) {}
+            return simWeather(city, pin);
+        }
+
+        function parseW(d) {
+            return {temp:d.main.temp, humidity:d.main.humidity, feels:d.main.feels_like,
+                    wind:d.wind.speed, clouds:d.clouds.all,
+                    rain:d.rain?(d.rain['1h']||d.rain['3h']||0):0,
+                    desc:d.weather[0].description, city:d.name, source:'Live API'};
+        }
+
+        function simWeather(city, pin) {
+            const p=parseInt(pin); let bT,bH;
+            if(p<200000){bT=28+Math.random()*10;bH=40+Math.random()*25;}
+            else if(p<400000){bT=31+Math.random()*8;bH=35+Math.random()*30;}
+            else if(p<500000){bT=29+Math.random()*7;bH=55+Math.random()*25;}
+            else if(p<600000){bT=27+Math.random()*8;bH=50+Math.random()*25;}
+            else if(p<700000){bT=28+Math.random()*6;bH=65+Math.random()*20;}
+            else if(p<800000){bT=29+Math.random()*7;bH=60+Math.random()*22;}
+            else{bT=24+Math.random()*8;bH=70+Math.random()*18;}
+            const t=Math.round(bT*10)/10,h=Math.round(Math.min(95,bH));
+            return{temp:t,humidity:h,feels:t+Math.random()*3-1,wind:Math.round((2+Math.random()*5)*10)/10,
+                   clouds:Math.round(20+Math.random()*50),rain:h>72?Math.round(Math.random()*6*10)/10:0,
+                   desc:h>70?'partly cloudy':'clear sky',city:city,source:'Simulated (Pincode-based)'};
+        }
+
+        // ===================================
+        // IRRIGATION CALCULATION
+        // ===================================
+        function calculate(w, cropKey, soilKey, area) {
+            const c=CROPS[cropKey], s=SOILS[soilKey], aM2=area*4046.86;
+            const solar=(100-w.clouds)/100*22;
+            const es=0.6108*Math.exp(17.27*w.temp/(w.temp+237.3));
+            const ea=es*(w.humidity/100), vd=es-ea;
+            let ETo=(0.408*0.5*solar+0.9*(w.temp/(w.temp+273))*vd*(1+0.34*w.wind))/(0.5+0.067*(1+0.34*w.wind));
+            ETo=Math.max(1,Math.min(12,ETo));
+            const ETc=ETo*c.kc, adjETc=ETc*s.factor, effRain=w.rain*0.8;
+            const net=Math.max(0,adjETc-effRain), liters=net*aM2, kl=liters/1000;
+
+            let suit=100;
+            if(w.temp<c.tMin) suit-=Math.min(40,(c.tMin-w.temp)*5);
+            else if(w.temp>c.tMax) suit-=Math.min(40,(w.temp-c.tMax)*5);
+            if(w.humidity<c.hMin) suit-=Math.min(25,(c.hMin-w.humidity)*1.2);
+            else if(w.humidity>c.hMax) suit-=Math.min(20,(w.humidity-c.hMax)*0.8);
+            suit=Math.max(0,Math.min(100,Math.round(suit)));
+
+            const shouldCrop=suit>=40, shouldIrr=net>0.5;
+            const urgency=net>5?'HIGH':net>2.5?'MEDIUM':'LOW';
+
+            return {ETo:r2(ETo),ETc:r2(ETc),adjETc:r2(adjETc),effRain:r2(effRain),net:r2(net),
+                    liters:Math.round(liters),kl:r2(kl),suit,shouldCrop,shouldIrr,urgency,
+                    crop:c,soil:s,solar:r2(solar)};
+        }
+
+        function r2(v){return Math.round(v*100)/100;}
+
+        // ===================================
+        // RUN CALCULATION (FORM HANDLER)
+        // ===================================
+        async function runCalculation(e) {
+            e.preventDefault();
+            const loc=document.getElementById('calcLocation').value.trim();
+            const pin=document.getElementById('calcPincode').value.trim();
+            const area=parseFloat(document.getElementById('calcArea').value);
+            const crop=document.getElementById('calcCrop').value;
+            const soil=document.getElementById('calcSoil').value;
+            const errEl=document.getElementById('calcError');
+            errEl.classList.remove('show');
+
+            if(!loc||!pin||!area||!crop||!soil){errEl.textContent='Please fill all fields.';errEl.classList.add('show');return false;}
+
+            showLoader('Fetching weather for '+loc+'...');
+            const w = await fetchWeather(loc, pin);
+            updateLoader('Calculating water requirements...');
+            await delay(500);
+            const res = calculate(w, crop, soil, area);
+            updateLoader('Generating recommendations...');
+            await delay(400);
+            hideLoader();
+
+            // Save to history
+            const record = {date:new Date().toLocaleString(),location:loc,pincode:pin,area,crop,soil,
+                            temp:w.temp,humidity:w.humidity,kl:res.kl,liters:res.liters,
+                            shouldIrr:res.shouldIrr,shouldCrop:res.shouldCrop,suit:res.suit,
+                            weather:w,results:res};
+            history.unshift(record);
+            if(history.length>50) history=history.slice(0,50);
+            localStorage.setItem('si_history',JSON.stringify(history));
+            document.getElementById('historyBadge').textContent=history.length;
+
+            // Render results and navigate
+            renderResults(w, res, {loc,pin,area,crop,soil});
+            navigateTo('results');
+            return false;
+        }
+
+        // ===================================
+        // RENDER RESULTS PAGE
+        // ===================================
+        function renderResults(w, res, inp) {
+            const c=res.crop, s=res.soil;
+            const tOk=w.temp>=c.tMin&&w.temp<=c.tMax, hOk=w.humidity>=c.hMin&&w.humidity<=c.hMax;
+
+            let decClass,decIcon,decTitle,decDesc;
+            if(!res.shouldCrop){decClass='danger';decIcon='⚠️';decTitle=`Not Recommended: ${c.name}`;decDesc=`Suitability is only ${res.suit}%. Current conditions are unfavorable.`;}
+            else if(res.shouldIrr){decClass='yes';decIcon='💧';decTitle=`Irrigate Your ${c.name} Field`;decDesc=`Your ${inp.area}-acre field needs ~${res.kl} KL (${res.liters.toLocaleString()} liters) today. Urgency: ${res.urgency}.`;}
+            else{decClass='no';decIcon='✅';decTitle='No Irrigation Needed Today';decDesc=`Rainfall and humidity are sufficient. Your ${c.name} field has adequate moisture!`;}
+
+            let recs=[];
+            if(w.temp<c.tMin) recs.push({i:'🥶',t:`Temperature ${w.temp}°C is below ideal (${c.tMin}-${c.tMax}°C). Use mulch or row covers.`});
+            else if(w.temp>c.tMax) recs.push({i:'🥵',t:`Temperature ${w.temp}°C exceeds ideal range. Apply shade nets and increase watering.`});
+            else recs.push({i:'✅',t:`Temperature ${w.temp}°C is perfect for ${c.name} (${c.tMin}-${c.tMax}°C).`});
+            if(w.humidity>c.hMax+10) recs.push({i:'🦠',t:`High humidity (${w.humidity}%) — risk of fungal diseases. Ensure air circulation.`});
+            if(res.shouldIrr) recs.push({i:'⏰',t:`Best irrigation time: early morning (5-8 AM) or evening (5-7 PM).`});
+            if(s.factor>1.1) recs.push({i:'🏜️',t:`${s.name} soil drains fast. Use drip irrigation and mulch.`});
+            recs.push({i:'📅',t:`${c.name} is a ${c.season} crop. Seasonal need: ~${c.water}mm.`});
+            recs.push({i:'💡',t:`Tip: Soil moisture sensors can save 15-20% more water.`});
+
+            document.getElementById('resultsContent').innerHTML = `
+                <div class="decision-banner ${decClass}"><div class="db-icon">${decIcon}</div><h2>${decTitle}</h2><p>${decDesc}</p></div>
+                <div class="weather-banner">
+                    <div class="weather-top"><div><h3>📍 ${w.city} (${inp.pin})</h3><p style="opacity:0.8;font-size:0.85rem;">${w.desc} • ${w.source}</p></div><div class="weather-temp">${w.temp}°C</div></div>
+                    <div class="weather-grid">
+                        <div class="wg-item"><div class="wgi-val">${w.feels?.toFixed(1)||w.temp}°C</div><div class="wgi-label">Feels Like</div></div>
+                        <div class="wg-item"><div class="wgi-val">${w.humidity}%</div><div class="wgi-label">Humidity</div></div>
+                        <div class="wg-item"><div class="wgi-val">${w.wind} m/s</div><div class="wgi-label">Wind</div></div>
+                        <div class="wg-item"><div class="wgi-val">${w.rain} mm</div><div class="wgi-label">Rainfall</div></div>
+                        <div class="wg-item"><div class="wgi-val">${w.clouds}%</div><div class="wgi-label">Clouds</div></div>
+                        <div class="wg-item"><div class="wgi-val">${res.solar}</div><div class="wgi-label">Solar MJ/m²</div></div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card"><div class="card-header">💧 Water Breakdown</div><div class="card-body">
+                        <div class="detail-row"><span class="detail-label">ETo (Reference ET)</span><span class="detail-value">${res.ETo} mm/day</span></div>
+                        <div class="detail-row"><span class="detail-label">Kc (${c.name})</span><span class="detail-value">${c.kc}</span></div>
+                        <div class="detail-row"><span class="detail-label">ETc = ETo × Kc</span><span class="detail-value">${res.ETc} mm/day</span></div>
+                        <div class="detail-row"><span class="detail-label">Soil Factor (${s.name})</span><span class="detail-value">× ${s.factor}</span></div>
+                        <div class="detail-row"><span class="detail-label">Adjusted ETc</span><span class="detail-value">${res.adjETc} mm/day</span></div>
+                        <div class="detail-row"><span class="detail-label">Effective Rainfall</span><span class="detail-value">${res.effRain} mm</span></div>
+                        <div class="detail-row"><span class="detail-label">Net Irrigation</span><span class="detail-value highlight">${res.net} mm/day</span></div>
+                        <div class="detail-row"><span class="detail-label">Daily Water</span><span class="detail-value highlight">${res.kl} KL (${res.liters.toLocaleString()} L)</span></div>
+                    </div></div>
+                    <div class="card"><div class="card-header">🌱 Crop Suitability</div><div class="card-body">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-weight:600;">Score</span><span style="font-weight:800;color:${res.suit>=70?'var(--success)':res.suit>=40?'var(--accent)':'var(--danger)'};">${res.suit}%</span></div>
+                        <div class="meter-bar"><div class="meter-fill" style="width:${res.suit}%;"></div></div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-light);margin-bottom:16px;"><span>Poor</span><span>Fair</span><span>Good</span><span>Excellent</span></div>
+                        <div class="detail-row"><span class="detail-label">🌡️ Temp (${w.temp}°C)</span><span class="detail-value">${tOk?'✅ Suitable':'❌ Out of Range'} (${c.tMin}-${c.tMax}°C)</span></div>
+                        <div class="detail-row"><span class="detail-label">💧 Humidity (${w.humidity}%)</span><span class="detail-value">${hOk?'✅ Suitable':'❌ Out of Range'} (${c.hMin}-${c.hMax}%)</span></div>
+                        <div class="detail-row"><span class="detail-label">🧱 Soil Drainage</span><span class="detail-value">${s.drain} (${(s.ret*100).toFixed(0)}% retention)</span></div>
+                        <div class="detail-row"><span class="detail-label">📅 Ideal Season</span><span class="detail-value">${c.season}</span></div>
+                    </div></div>
+                </div>
+                <div class="card" style="margin-top:24px;"><div class="card-header">💡 Recommendations</div><div class="card-body">
+                    ${recs.map(r=>`<div class="rec-item"><span class="ri-icon">${r.i}</span><span class="ri-text">${r.t}</span></div>`).join('')}
+                </div></div>
+            `;
+        }
+
+        // ===================================
+        // DASHBOARD
+        // ===================================
+        function refreshDashboard() {
+            document.getElementById('totalCalcs').textContent = history.length;
+            const totalW = history.reduce((s,h)=>s+h.kl,0);
+            document.getElementById('totalWater').textContent = r2(totalW)+' KL';
+            const totalA = history.reduce((s,h)=>s+h.area,0);
+            document.getElementById('totalArea').textContent = r2(totalA)+' acres';
+            const avgS = history.length ? Math.round(history.reduce((s,h)=>s+h.suit,0)/history.length) : 0;
+            document.getElementById('avgSuit').textContent = avgS+'%';
+            document.getElementById('historyBadge').textContent = history.length;
+
+            // Recent table
+            const tbody = document.getElementById('recentTableBody');
+            if (history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-light);padding:32px;">No calculations yet. Go to Calculator to start!</td></tr>';
+            } else {
+                tbody.innerHTML = history.slice(0,5).map(h => {
+                    const badge = h.shouldIrr ? '<span class="badge badge-green">Irrigate</span>' : '<span class="badge badge-blue">No Need</span>';
+                    return `<tr><td>${h.date}</td><td>${h.location}</td><td>${CROPS[h.crop]?.name||h.crop}</td><td>${h.kl}</td><td>${badge}</td></tr>`;
+                }).join('');
+            }
+
+            // Dashboard Charts
+            renderDashCharts();
+        }
+
+        function renderDashCharts() {
+            // Water Trend
+            if (chartInstances.dashWater) chartInstances.dashWater.destroy();
+            const wLabels = history.slice(0,10).reverse().map((_,i)=>'Calc '+(i+1));
+            const wData = history.slice(0,10).reverse().map(h=>h.kl);
+            chartInstances.dashWater = new Chart(document.getElementById('dashWaterChart'), {
+                type:'line', data:{ labels:wLabels, datasets:[{label:'Water (KL)',data:wData,
+                    borderColor:'#2e7d32',backgroundColor:'rgba(46,125,50,0.1)',fill:true,tension:0.4,pointRadius:5,pointBackgroundColor:'#2e7d32'}]},
+                options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+            });
+
+            // Crop Pie
+            if (chartInstances.dashCrop) chartInstances.dashCrop.destroy();
+            const cropCount = {};
+            history.forEach(h => { cropCount[h.crop] = (cropCount[h.crop]||0)+1; });
+            const colors = ['#2e7d32','#ff8f00','#0288d1','#d32f2f','#7b1fa2','#00796b','#c62828','#1565c0','#ef6c00','#2e7d32'];
+            chartInstances.dashCrop = new Chart(document.getElementById('dashCropChart'), {
+                type:'doughnut', data:{ labels:Object.keys(cropCount).map(k=>CROPS[k]?.name||k),
+                    datasets:[{data:Object.values(cropCount),backgroundColor:colors.slice(0,Object.keys(cropCount).length)}]},
+                options:{responsive:true,maintainAspectRatio:false}
+            });
+        }
+
+        // ===================================
+        // CHARTS PAGE
+        // ===================================
+        function refreshCharts() {
+            const h = history;
+
+            // Water by Location
+            if(chartInstances.cWL) chartInstances.cWL.destroy();
+            const locMap={};
+            h.forEach(r=>{locMap[r.location]=(locMap[r.location]||0)+r.kl;});
+            chartInstances.cWL = new Chart(document.getElementById('chartWaterLoc'),{
+                type:'bar',data:{labels:Object.keys(locMap),datasets:[{label:'Total Water (KL)',data:Object.values(locMap).map(v=>r2(v)),
+                    backgroundColor:'rgba(46,125,50,0.7)',borderRadius:8}]},
+                options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+            });
+
+            // Temp vs Humidity scatter
+            if(chartInstances.cTH) chartInstances.cTH.destroy();
+            chartInstances.cTH = new Chart(document.getElementById('chartTempHumid'),{
+                type:'scatter',data:{datasets:[{label:'Temp vs Humidity',
+                    data:h.map(r=>({x:r.temp,y:r.humidity})),backgroundColor:'rgba(2,136,209,0.6)',pointRadius:8}]},
+                options:{responsive:true,maintainAspectRatio:false,
+                    scales:{x:{title:{display:true,text:'Temperature (°C)'}},y:{title:{display:true,text:'Humidity (%)'}}}}
+            });
+
+            // Soil Distribution
+            if(chartInstances.cSD) chartInstances.cSD.destroy();
+            const soilMap={};
+            h.forEach(r=>{soilMap[r.soil]=(soilMap[r.soil]||0)+1;});
+            const sColors=['#795548','#ff9800','#4caf50','#9e9e9e','#212121','#f44336','#8d6e63','#ff5722'];
+            chartInstances.cSD = new Chart(document.getElementById('chartSoilDist'),{
+                type:'pie',data:{labels:Object.keys(soilMap).map(k=>SOILS[k]?.name||k),
+                    datasets:[{data:Object.values(soilMap),backgroundColor:sColors}]},
+                options:{responsive:true,maintainAspectRatio:false}
+            });
+
+            // Suitability trend
+            if(chartInstances.cST) chartInstances.cST.destroy();
+            chartInstances.cST = new Chart(document.getElementById('chartSuitTrend'),{
+                type:'line',data:{labels:h.slice(0,15).reverse().map((_,i)=>'#'+(i+1)),
+                    datasets:[{label:'Suitability %',data:h.slice(0,15).reverse().map(r=>r.suit),
+                        borderColor:'#7b1fa2',backgroundColor:'rgba(123,31,162,0.1)',fill:true,tension:0.4,pointRadius:5,pointBackgroundColor:'#7b1fa2'}]},
+                options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100}},plugins:{legend:{display:false}}}
+            });
+        }
+
+        // ===================================
+        // HISTORY PAGE
+        // ===================================
+        function refreshHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            if (history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--text-light);padding:40px;">No irrigation history yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = history.map((h,i) => {
+                const irBadge = h.shouldIrr?'<span class="badge badge-green">Irrigate</span>':'<span class="badge badge-blue">No Need</span>';
+                const crBadge = h.shouldCrop?'<span class="badge badge-green">Yes</span>':'<span class="badge badge-red">No</span>';
+                const sColor = h.suit>=70?'badge-green':h.suit>=40?'badge-orange':'badge-red';
+                return `<tr>
+                    <td>${i+1}</td><td>${h.date}</td><td>${h.location}</td>
+                    <td>${CROPS[h.crop]?.name||h.crop}</td><td>${SOILS[h.soil]?.name||h.soil}</td>
+                    <td>${h.area} ac</td><td>${h.temp}°C</td><td>${h.humidity}%</td>
+                    <td>${h.kl} KL</td><td>${irBadge}</td>
+                    <td><span class="badge ${sColor}">${h.suit}%</span></td></tr>`;
+            }).join('');
+        }
+
+        function clearHistory() {
+            if(confirm('Clear all irrigation history?')){
+                history=[];
+                localStorage.setItem('si_history','[]');
+                refreshHistory(); refreshDashboard();
+                document.getElementById('historyBadge').textContent='0';
+            }
+        }
+
+        // ===================================
+        // PROFILE
+        // ===================================
+        function refreshProfile() {
+            document.getElementById('profName').textContent = currentUser?currentUser.name:'Guest';
+            document.getElementById('profEmail').textContent = currentUser?currentUser.email:'—';
+            document.getElementById('profSince').textContent = currentUser?currentUser.joined:'—';
+            document.getElementById('profCalcs').textContent = history.length;
+        }
+
+        // ===================================
+        // LOADER
+        // ===================================
+        function showLoader(t){document.getElementById('loaderText').textContent=t;document.getElementById('loader').classList.add('active');}
+        function updateLoader(t){document.getElementById('loaderText').textContent=t;}
+        function hideLoader(){document.getElementById('loader').classList.remove('active');}
+        function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+
+        // ===================================
+        // INIT
+        // ===================================
+        updateUserUI();
+        document.getElementById('historyBadge').textContent = history.length;
+        if(currentUser) { /* Stay on landing, user can click to enter */ }
+    </script>
+</body>
+</html>
